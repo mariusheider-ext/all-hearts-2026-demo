@@ -16,7 +16,7 @@ const DEMO_RESET_ENABLED = /* @prototype-reset */ true;
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const lotus=`<svg viewBox="0 0 60 48" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M30 40C11 39 5 27 7 17c11 0 18 6 23 16 5-10 12-16 23-16 2 10-4 22-23 23Z"/><path d="M30 39C18 29 18 16 30 5c12 11 12 24 0 34Z"/><path d="M10 41h40"/></svg>`;
 const ornament=`<div class="ornament" aria-hidden="true"><span></span>${lotus}<span></span></div>`;
-const crest=(id,cls='')=>`<div class="crest ${cls}"><span class="crest-fallback" aria-hidden="true">${esc(KULS[id].name)}</span><img src="./assets/${id}.png" alt="${esc(KULS[id].name)} Kul emblem" width="284" height="276"></div>`;
+const crest=(id,cls='')=>`<div class="crest ${cls}"><span class="crest-fallback" aria-hidden="true">${esc(KULS[id].name)}</span><img src="./assets/${id}_emblem.png" alt="${esc(KULS[id].name)} Kul emblem" width="320" height="320"></div>`;
 const primary=(text,attrs='')=>`<button class="button primary" ${attrs}>${text}</button>`;
 function avatar(key,ceremony=false){
   if(!key) return `<div class="avatar-placeholder">${lotus}<p>A little about you.<br>A character of your own.</p><span>Choose your category and avatar presentation to meet your character.</span></div>`;
