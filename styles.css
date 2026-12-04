@@ -567,7 +567,7 @@ legend{
   height:100%;
   width:100%;
   display:block;
-  object-fit:fill;
+  object-fit:contain;
   position:relative
 }
 .avatar-fallback{

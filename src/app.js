@@ -21,7 +21,7 @@ const primary=(text,attrs='')=>`<button class="button primary" ${attrs}>${text}<
 function avatar(key,ceremony=false){
   if(!key) return `<div class="avatar-placeholder">${lotus}<p>A little about you.<br>A character of your own.</p><span>Choose your category and avatar presentation to meet your character.</span></div>`;
   const a=AVATARS[key];
-  return `<div class="avatar ${ceremony?'ceremony-avatar':''}" data-avatar="${key}" style="--avatar-ratio:${key==='brahmachari_male'?200/523:key==='brahmachari_female'?151/481:key==='volunteer_male'?185/524:175/491};--head-x:${a.headX*100}%;--head-y:${a.headY*100}%;--hat-width:${a.hatWidth*100}%;--hat-anchor:${HAT.anchorY*100}%"><div class="avatar-fallback" aria-hidden="true"><span>◇</span><p>Your character</p></div><img class="character-img" src="${a.src}" alt="${a.label}" width="200" height="523">${ceremony?`<div class="hat-layer"><img src="${HAT.src}" alt="A friendly expressive sorting hat" width="391" height="372"><span class="hat-fallback" aria-hidden="true">✧</span></div>`:''}</div>`;
+  return `<div class="avatar ${ceremony?'ceremony-avatar':''}" data-avatar="${key}" style="--avatar-ratio:${a.width/a.height};--head-x:${a.headX*100}%;--head-y:${a.headY*100}%;--hat-width:${a.hatWidth*100}%;--hat-anchor:${HAT.anchorY*100}%"><div class="avatar-fallback" aria-hidden="true"><span>◇</span><p>Your character</p></div><img class="character-img" src="${a.src}" alt="${a.label}" width="${a.width}" height="${a.height}">${ceremony?`<div class="hat-layer"><img src="${HAT.src}" alt="A friendly expressive sorting hat" width="391" height="372"><span class="hat-fallback" aria-hidden="true">✧</span></div>`:''}</div>`;
 }
 function journey(){
   const current={profile:0,quiz:1,ceremony:2,reveal:3,hub:3}[state.step];
