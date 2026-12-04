@@ -9,6 +9,16 @@ const loaded=adapter.load();
 let state=loaded.state;
 let notice=loaded.recovered?'Your saved demo could not be restored. A fresh journey is ready.':'';
 let timers=[];
+let toastTimer;
+function showToast(message){
+  clearTimeout(toastTimer);
+  document.querySelector('.demo-toast')?.remove();
+  const toast=document.createElement('div');
+  toast.className='demo-toast';toast.setAttribute('role','status');
+  document.body.append(toast);
+  requestAnimationFrame(()=>{toast.textContent=message;});
+  toastTimer=setTimeout(()=>toast.remove(),3000);
+}
 const preloaded=new Set();
 const isDev=['localhost','127.0.0.1','[::1]'].includes(location.hostname);
 // Temporary prototype control. `build.mjs --production` disables every reset entry point.
@@ -55,7 +65,8 @@ function render(){
   document.title=`${({landing:'Your journey begins here',profile:'Your Profile',quiz:`Question ${state.index+1} of 8`,ceremony:'The Ceremony',reveal:'Your Kul',hub:'Welcome to your world'})[state.step]} · All Hearts 2026`;
   app.innerHTML=`${header()}${notice?`<div class="notice" role="status">${esc(notice)}</div>`:''}<div id="storage-warning" class="notice" role="status" ${adapter.available?'hidden':''}>Browser storage is unavailable. You can complete this journey, but progress may not survive a refresh.</div>${screens[state.step]()}${footer()}`;
   bind();
-  document.querySelector('h1')?.focus({preventScroll:true});window.scrollTo(0,0);
+  document.querySelector('h1')?.focus({preventScroll:true});
+  window.scrollTo({top:0,left:0,behavior:'instant'});
   if(state.step==='ceremony') startCeremony();
   if(state.step==='quiz'&&state.index===7){for(const src of ['./assets/hall.jpg',HAT.src,AVATARS[avatarKey(state.profile)]?.src])if(src&&!preloaded.has(src)){const img=new Image();img.src=src;preloaded.add(src);}}
 }
@@ -79,7 +90,7 @@ function bind(){
     if(action==='skip')navigate('reveal');
     if(action==='enter')navigate('hub');
     if(action==='view-kul')navigate('reveal');
-    if(action==='reset'&&DEMO_RESET_ENABLED&&window.confirm('Reset this demo? Your saved profile, answers, Kul assignment and demo population counts will be cleared.')){state=adapter.reset();notice='Demo reset. A new journey is ready.';history.replaceState({step:'landing',index:0},'');render();}
+    if(action==='reset'&&DEMO_RESET_ENABLED&&window.confirm('Reset this demo? Your saved profile, answers, Kul assignment and demo population counts will be cleared.')){state=adapter.reset();notice='';history.replaceState({step:'landing',index:0},'');render();showToast('Demo reset. A new journey is ready.');}
   }));
   const form=document.querySelector('#profile-form');
   if(form){
@@ -119,5 +130,6 @@ window.addEventListener('popstate',event=>{
   save();render();
 });
 window.addEventListener('storage',event=>{if(event.key===STORAGE_KEY){state=adapter.load().state;notice='The local demo was updated in another tab.';render();}});
+history.scrollRestoration='manual';
 history.replaceState({step:state.step,index:state.index},'');
 render();
