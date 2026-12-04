@@ -11,6 +11,8 @@ let notice=loaded.recovered?'Your saved demo could not be restored. A fresh jour
 let timers=[];
 const preloaded=new Set();
 const isDev=['localhost','127.0.0.1','[::1]'].includes(location.hostname);
+// Temporary prototype control. `build.mjs --production` disables every reset entry point.
+const DEMO_RESET_ENABLED = /* @prototype-reset */ true;
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const lotus=`<svg viewBox="0 0 60 48" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M30 40C11 39 5 27 7 17c11 0 18 6 23 16 5-10 12-16 23-16 2 10-4 22-23 23Z"/><path d="M30 39C18 29 18 16 30 5c12 11 12 24 0 34Z"/><path d="M10 41h40"/></svg>`;
 const ornament=`<div class="ornament" aria-hidden="true"><span></span>${lotus}<span></span></div>`;
@@ -25,8 +27,8 @@ function journey(){
   const current={profile:0,quiz:1,ceremony:2,reveal:3,hub:3}[state.step];
   return `<ol class="journey" aria-label="Your journey">${['Your Profile','The Quiz','The Ceremony','Your Kul'].map((s,i)=>`<li class="${i===current?'current':i<current?'done':''}" ${i===current?'aria-current="step"':''}><span class="step-dot">${i<current?'✓':i+1}</span><span>${s}</span></li>`).join('')}</ol>`;
 }
-function header(){return `<header class="header"><div class="brand"><span class="brand-mark">${lotus}</span><div><span class="brand-title">All Hearts <span>2026</span></span><span class="brand-sub">THE ISHA IT COMMUNITY</span></div></div>${state.step!=='landing'&&state.step!=='hub'?journey():`<span class="header-note">Four Kuls. One Spirit.</span>`}<span class="demo-tag">LOCAL DEMO</span></header>`;}
-function footer(){return `<footer class="footer"><span>IT All Hearts 2026 <span class="footer-dot">·</span> Made for togetherness</span><span>Demo only · Progress saved on this browser</span>${isDev?`<details class="dev-tools"><summary>Developer tools</summary><p>Synthetic demo only. Reset clears this browser’s profile, answers and result.</p><button class="text-button" data-action="reset">Reset local demo</button></details>`:''}</footer>`;}
+function header(){return `<header class="header"><div class="brand"><span class="brand-mark">${lotus}</span><div><span class="brand-title">All Hearts <span>2026</span></span><span class="brand-sub">THE ISHA IT COMMUNITY</span></div></div>${state.step!=='landing'&&state.step!=='hub'?journey():`<span class="header-note">Four Kuls. One Spirit.</span>`}<div class="header-actions"><span class="demo-tag">LOCAL DEMO</span>${DEMO_RESET_ENABLED?'<button class="reset-demo" data-action="reset" title="Start a fresh demo on this browser">Reset Demo</button>':''}</div></header>`;}
+function footer(){return `<footer class="footer"><span>IT All Hearts 2026 <span class="footer-dot">·</span> Made for togetherness</span><span>Demo only · Progress saved on this browser</span>${isDev&&DEMO_RESET_ENABLED?`<details class="dev-tools"><summary>Developer tools</summary><p>Synthetic demo only. Reset clears this browser’s profile, answers and result.</p><button class="text-button" data-action="reset">Reset local demo</button></details>`:''}</footer>`;}
 function landing(){return `<main id="main" class="landing" tabindex="-1"><div class="landing-art" role="img" aria-label="A golden sanctuary overlooking a mountain valley beneath a celestial sky"></div><div class="hero-copy"><p class="eyebrow">AN INVITATION TO BELONG</p><h1 tabindex="-1">Four Kuls.<br><em>One Spirit.</em></h1><p class="hero-sub">A world of wonder awaits.</p>${ornament}<p class="hero-intro">Discover your Kul. Embody its qualities.<br>Come together as one.</p>${primary('<span class="google-g" aria-hidden="true">G</span> Continue with Google','data-action="signin"')}<p class="demo-explainer">Simulated sign-in. No Google account is connected.<br>Use a fictional name for this local preview.</p><div class="kul-preview" aria-label="The four Kuls">${Object.keys(KULS).map(id=>`<figure>${crest(id)}<figcaption>${KULS[id].name}</figcaption></figure>`).join('')}</div></div><div class="hero-caption"><span>YOUR JOURNEY BEGINS HERE</span><span class="caption-line"></span><span>IT ALL HEARTS · 2026</span></div></main>`;}
 function field(name,title,options,help=''){
   return `<fieldset><legend>${title} <span class="required">*</span></legend>${help?`<p class="field-help">${help}</p>`:''}<div class="segments ${options.length===3?'three':''}">${options.map(([value,label])=>`<label class="choice"><input type="radio" name="${name}" value="${value}" ${state.profile[name]===value?'checked':''} required><span>${label}<i aria-hidden="true">✓</i></span></label>`).join('')}</div><p class="field-error" id="error-${name}"></p></fieldset>`;
@@ -77,7 +79,7 @@ function bind(){
     if(action==='skip')navigate('reveal');
     if(action==='enter')navigate('hub');
     if(action==='view-kul')navigate('reveal');
-    if(action==='reset'&&isDev){state=adapter.reset();notice='Local demo reset. A new journey is ready.';history.replaceState({step:'landing',index:0},'');render();}
+    if(action==='reset'&&DEMO_RESET_ENABLED&&window.confirm('Reset this demo? Your saved profile, answers, Kul assignment and demo population counts will be cleared.')){state=adapter.reset();notice='Demo reset. A new journey is ready.';history.replaceState({step:'landing',index:0},'');render();}
   }));
   const form=document.querySelector('#profile-form');
   if(form){

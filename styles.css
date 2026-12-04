@@ -1816,3 +1816,108 @@ input[type=text],.answer-text,.visual-answers .answer-text,.kul-description,.her
 .reveal .eyebrow{
   color:color-mix(in srgb,var(--kul) 55%,var(--ink))
 }
+
+/* Desktop height adaptation. Intrinsic row minima deliberately permit scrolling
+   for zoom, larger text, validation messages or unusually short viewports. */
+@media (min-width:781px) {
+  #app { min-height:100svh; display:grid; grid-template-rows:auto auto auto minmax(min-content,1fr) auto; }
+  /* Hidden notices do not create grid items; use explicit rows for the shell. */
+  .header { grid-row:1; min-height:0; padding:clamp(10px,1.5svh,20px) 4.3%; }
+  .notice { grid-row:2; }
+  #storage-warning { grid-row:3; }
+  #app > main { grid-row:4; width:100%; min-height:0; margin:0 auto; overflow:visible; }
+  .footer { grid-row:5; padding:clamp(8px,1.2svh,16px) 4.3%; }
+  .button { min-height:44px; padding:11px 24px; }
+  .text-button { padding:11px 5px; }
+  .form-nav { margin-top:clamp(12px,2svh,24px); }
+  .ornament { margin:clamp(10px,1.5svh,22px) 0; }
+
+  .landing { display:flex; align-items:center; }
+  .hero-copy { padding:clamp(14px,2svh,32px) 0 clamp(20px,3svh,40px) 9%; }
+  .hero-copy h1 { font-size:clamp(3.5rem,8.5svh,7rem); margin:clamp(8px,1.2svh,18px) 0; }
+  .hero-sub { font-size:clamp(1.2rem,2.8svh,1.6rem); }
+  .hero-intro { line-height:1.5; margin-bottom:clamp(10px,1.6svh,20px); }
+  .hero-copy .ornament svg { height:24px; }
+  .demo-explainer { margin-top:8px; line-height:1.4; }
+  .kul-preview { margin-top:clamp(12px,1.8svh,28px); }
+  .kul-preview .crest { width:clamp(52px,8svh,92px); }
+  .kul-preview figcaption { margin-top:4px; }
+  .hero-caption { bottom:clamp(12px,2svh,28px); }
+
+  .profile-panel { padding:clamp(16px,2.4svh,38px) clamp(28px,6vw,90px); }
+  .profile-panel h1 { font-size:clamp(2rem,4.8svh,3.6rem); margin-top:8px; }
+  .profile-panel .lead { margin-top:8px; }
+  .profile-panel form { margin-top:clamp(12px,1.8svh,24px); }
+  .profile-panel fieldset { margin-top:clamp(10px,1.5svh,18px); }
+  .profile-panel input[type=text] { min-height:42px; padding:10px 14px; margin-top:6px; }
+  .segments { margin-top:6px; }
+  .choice > span { min-height:42px; padding:9px 12px; }
+  .profile-panel .small { margin-top:10px; }
+  .character-panel { min-height:0; }
+  .character-heading { top:clamp(20px,3.5svh,48px); }
+  .character-panel .avatar { height:clamp(220px,44svh,480px); }
+  .character-note { bottom:clamp(18px,3svh,36px); }
+  .character-ground { bottom:18%; }
+  .avatar-placeholder { padding:clamp(16px,3svh,40px) 20px; }
+  .avatar-placeholder svg { width:48px; margin:12px 0; }
+
+  .quiz-main { padding:clamp(12px,2svh,24px) 4.3%; display:flex; flex-direction:column; justify-content:center; }
+  .quiz-progress { margin-bottom:clamp(10px,1.7svh,24px); }
+  .quiz-layout { flex:1; }
+  .quiz-art { min-height:0; height:clamp(270px,56svh,700px); align-self:center; }
+  .question-panel { padding:0; }
+  .question-panel h1 { font-size:clamp(1.5rem,3.4svh,2.7rem); line-height:1.18; margin-top:8px; }
+  .question-hint { margin-top:6px; }
+  .question-panel form { margin-top:clamp(10px,1.5svh,22px); }
+  .answers { gap:clamp(7px,1.1svh,12px); }
+  .answer-content { min-height:48px; padding:clamp(8px,1.2svh,16px) 16px; }
+  .answer-text { line-height:1.4; }
+  .quiz-footnote { margin-top:clamp(6px,1svh,16px); }
+  .art-caption { bottom:24px; }
+  .art-caption p { font-size:clamp(1.3rem,3svh,1.8rem); }
+  .visual-choice .quiz-layout { flex:0 1 auto; }
+  .visual-choice .question-panel h1 { margin-top:8px; }
+  .visual-answers { margin-top:clamp(14px,2.4svh,35px); }
+  .visual-answers .answer-content { min-height:0; padding:0; }
+  .place-art { height:clamp(100px,19svh,200px); }
+  .place-icon { height:clamp(85px,15svh,140px); }
+  .visual-answers .answer-text { padding:clamp(12px,1.8svh,20px) 18px 42px; }
+  .visual-answers .radio-mark { bottom:14px; }
+
+  #app > .ceremony { height:auto; padding:clamp(14px,2svh,30px) 24px; display:grid; grid-template-rows:auto minmax(min-content,1fr) auto; justify-content:stretch; }
+  .ceremony h1 { font-size:clamp(1.8rem,4.3svh,2.5rem); margin:8px 0; }
+  .ceremony-stage { position:relative; bottom:auto; height:clamp(190px,36svh,400px); justify-self:center; align-self:end; margin:clamp(50px,7svh,80px) auto 12px; }
+  .ceremony-controls { margin-top:0; }
+  .ceremony-controls p { margin-top:6px; }
+
+  .reveal-identity { padding:clamp(18px,3svh,45px) 30px; }
+  .crest-orbit { width:clamp(150px,27svh,290px); height:clamp(150px,27svh,290px); margin:clamp(12px,2svh,24px) 0; }
+  .large.crest { width:76%; }
+  .reveal h1 { font-size:clamp(2.6rem,6svh,4.7rem); margin-top:8px; }
+  .archetype { margin-top:10px; }
+  .kul-motto { margin:clamp(14px,2.4svh,30px) 0; }
+  .reveal-story { padding:clamp(16px,2.5svh,48px) 45px clamp(16px,2.5svh,48px) 20px; }
+  .reveal-story h2 { font-size:clamp(2rem,4.5svh,3.1rem); margin:6px 0 12px; }
+  .qualities { margin-bottom:12px; }
+  .qualities li { padding:5px 10px; }
+  .kul-description { line-height:1.55; }
+  blockquote { margin:clamp(12px,1.8svh,25px) 0; padding:clamp(10px,1.5svh,18px) 0 clamp(10px,1.5svh,18px) 20px; }
+  blockquote > p { font-size:clamp(1.05rem,2.4svh,1.3rem); line-height:1.45; }
+  cite { margin-top:10px; }
+  .invitation { margin-bottom:16px; }
+
+  .hub { padding:clamp(16px,2.4svh,36px) 24px; }
+  .hub-card { padding:clamp(16px,2.4svh,36px) 32px; }
+  .hub-card > .eyebrow { margin-top:6px; }
+  .hub-card > .crest { width:clamp(56px,9svh,105px); margin:10px 0; }
+  .hub h1 { font-size:clamp(2.2rem,5.5svh,3.3rem); }
+  .hub-kul { margin-top:12px; }
+  .hub .ornament { margin:12px 0 0; }
+  .hub .lead { font-size:clamp(1.15rem,2.6svh,1.5rem); margin:10px 0; }
+  .coming-soon { margin:16px 0 0; padding:10px 16px; }
+}
+
+.header-actions { display:flex; align-items:center; gap:12px; flex-shrink:0; }
+.reset-demo { color:var(--muted); background:transparent; border:1px solid var(--border); border-radius:5px; padding:8px 11px; min-height:36px; font-size:.75rem; white-space:nowrap; }
+.reset-demo:hover { color:var(--terra); border-color:var(--terra); background:var(--paper); }
+@media(max-width:1100px) { .header-actions .demo-tag { display:none; } }
