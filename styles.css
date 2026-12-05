@@ -70,9 +70,9 @@ h2{
   letter-spacing:-.03em
 }
 .header{
-  min-height:98px;
   padding:20px 4.3%;
   display:flex;
+  flex-wrap:wrap;
   align-items:center;
   gap:30px;
   justify-content:space-between;
@@ -85,8 +85,11 @@ h2{
   display:flex;
   align-items:center;
   gap:15px;
-  flex-shrink:0
+  min-width:0
 }
+.brand > div { min-width:0; }
+.brand-mark { flex-shrink:0; }
+.brand-mark svg { display:block; }
 .brand-mark{
   width:44px;
   color:var(--terra)
@@ -351,6 +354,8 @@ h2{
 }
 .journey{
   display:flex;
+  flex-wrap:wrap;
+  max-width:100%;
   list-style:none;
   padding:0;
   margin:0;
@@ -1309,7 +1314,6 @@ cite a{
 @media(max-width:780px){
   .header{
     padding:18px 24px;
-    min-height:86px;
     flex-wrap:wrap
   }
   .header-note{
@@ -1817,16 +1821,22 @@ input[type=text],.answer-text,.visual-answers .answer-text,.kul-description,.her
   color:color-mix(in srgb,var(--kul) 55%,var(--ink))
 }
 
-/* Viewport shell and shared sizing. Intrinsic row minima permit scrolling
-   for zoom, larger text, validation messages or unusually short viewports. */
+/* One shell for every screen and breakpoint. max-content protects the complete
+   header/footer, including wrapped navigation and status notices. The main row
+   receives the actual remaining height; its intrinsic minimum can extend the
+   document when content cannot fit. Never shrink chrome or clip that overflow. */
+#app {
+  display:grid;
+  height:100dvh;
+  min-height:100dvh;
+  grid-template-rows:max-content minmax(min-content,1fr) max-content;
+}
+.shell-header { min-width:0; }
+#app > main { width:100%; min-height:0; margin:0 auto; overflow:visible; }
+/* Screen sizing, independent of the shared shell's three rows. */
 @media (min-width:640px) {
-  #app { height:100dvh; min-height:100dvh; display:grid; grid-template-rows:auto auto auto minmax(min-content,1fr) auto; }
-  /* Hidden notices do not create grid items; use explicit rows for the shell. */
-  .header { grid-row:1; min-height:0; padding:clamp(10px,1.5dvh,20px) 4.3%; }
-  .notice { grid-row:2; }
-  #storage-warning { grid-row:3; }
-  #app > main { grid-row:4; width:100%; min-height:0; margin:0 auto; overflow:visible; }
-  .footer { grid-row:5; padding:clamp(8px,1.2dvh,16px) 4.3%; }
+  .header { padding:clamp(10px,1.5dvh,20px) 4.3%; }
+  .footer { padding:clamp(8px,1.2dvh,16px) 4.3%; }
   .button { min-height:44px; padding:11px 24px; }
   .text-button { padding:11px 5px; }
   .form-nav { margin-top:clamp(12px,2dvh,24px); }
@@ -1917,7 +1927,7 @@ input[type=text],.answer-text,.visual-answers .answer-text,.kul-description,.her
   .coming-soon { margin:16px 0 0; padding:10px 16px; }
 }
 
-.header-actions { display:flex; align-items:center; gap:12px; flex-shrink:0; }
+.header-actions { display:flex; flex-wrap:wrap; align-items:center; gap:12px; flex-shrink:0; max-width:100%; }
 .reset-demo { color:var(--muted); background:transparent; border:1px solid var(--border); border-radius:5px; padding:8px 11px; min-height:36px; font-size:.75rem; white-space:nowrap; }
 .reset-demo:hover { color:var(--terra); border-color:var(--terra); background:var(--paper); }
 @media(max-width:1100px) { .header-actions .demo-tag { display:none; } }
@@ -1925,7 +1935,6 @@ input[type=text],.answer-text,.visual-answers .answer-text,.kul-description,.her
 /* Coordinated screen layouts: the shell allocates the remaining grid row to
    the scene. Content minima may grow that row; no scroll-lock or clipping. */
 :root { --scene-gap:clamp(12px,2dvh,28px); --scene-pad:clamp(16px,2.5dvh,40px); }
-#app > main { overflow:visible; }
 .header, .footer, main, main > *, .quiz-layout > * { min-width:0; }
 .demo-toast { position:fixed; z-index:20; bottom:max(20px,env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); width:max-content; max-width:calc(100% - 32px); padding:12px 20px; border:1px solid var(--border); border-radius:8px; background:var(--paper); color:var(--ink); box-shadow:0 5px 24px #30251f26; font-size:.875rem; line-height:1.5; pointer-events:none; }
 .button, .text-button, .reset-demo { min-height:44px; }
@@ -2033,9 +2042,7 @@ input[type=text],.answer-text,.visual-answers .answer-text,.kul-description,.her
 /* Narrow screens retain ordinary document flow and usable controls. Decorative
    scenes become compact banners rather than adding a second screen of height. */
 @media (max-width:639px) {
-  #app { min-height:100dvh; display:flex; flex-direction:column; }
-  #app > main { flex:1; min-height:0; }
-  .header { padding:12px 18px; min-height:0; gap:12px; }
+  .header { padding:12px 18px; gap:12px; }
   .journey { padding-top:10px; margin:0; }
   .footer { padding:12px 18px; }
   .hero-copy { padding:clamp(65px,13dvh,120px) 22px 24px; }

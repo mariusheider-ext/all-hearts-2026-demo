@@ -63,7 +63,7 @@ function render(){
   timers.forEach(clearTimeout);timers=[];
   const screens={landing,profile,quiz,ceremony,reveal,hub};
   document.title=`${({landing:'Your journey begins here',profile:'Your Profile',quiz:`Question ${state.index+1} of 8`,ceremony:'The Ceremony',reveal:'Your Kul',hub:'Welcome to your world'})[state.step]} · All Hearts 2026`;
-  app.innerHTML=`${header()}${notice?`<div class="notice" role="status">${esc(notice)}</div>`:''}<div id="storage-warning" class="notice" role="status" ${adapter.available?'hidden':''}>Browser storage is unavailable. You can complete this journey, but progress may not survive a refresh.</div>${screens[state.step]()}${footer()}`;
+  app.innerHTML=`<div class="shell-header">${header()}${notice?`<div class="notice" role="status">${esc(notice)}</div>`:''}<div id="storage-warning" class="notice" role="status" ${adapter.available?'hidden':''}>Browser storage is unavailable. You can complete this journey, but progress may not survive a refresh.</div></div>${screens[state.step]()}${footer()}`;
   bind();
   document.querySelector('h1')?.focus({preventScroll:true});
   window.scrollTo({top:0,left:0,behavior:'instant'});
