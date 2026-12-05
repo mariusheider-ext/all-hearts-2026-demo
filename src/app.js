@@ -4,6 +4,16 @@ import { createLocalAdapter,STORAGE_KEY } from './storage.js';
 import { AVATARS,HAT } from './assets.js';
 
 const app=document.querySelector('#app');
+// Measure chrome, not the scene: scene changes cannot feed back into this budget.
+function syncViewport(){
+  const header=app.querySelector('.shell-header'),footer=app.querySelector('.footer');
+  if(!header||!footer)return;
+  const available=Math.max(0,document.documentElement.clientHeight-header.getBoundingClientRect().height-footer.getBoundingClientRect().height);
+  app.style.setProperty('--scene-unit',`${available/100}px`);
+  app.dataset.density=available<620?'compact':'comfortable';
+}
+const chromeObserver=new ResizeObserver(syncViewport);
+window.addEventListener('resize',syncViewport);
 const adapter=createLocalAdapter({getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v)});
 const loaded=adapter.load();
 let state=loaded.state;
@@ -43,7 +53,7 @@ function landing(){return `<main id="main" class="landing" tabindex="-1"><div cl
 function field(name,title,options,help=''){
   return `<fieldset><legend>${title} <span class="required">*</span></legend>${help?`<p class="field-help">${help}</p>`:''}<div class="segments ${options.length===3?'three':''}">${options.map(([value,label])=>`<label class="choice"><input type="radio" name="${name}" value="${value}" ${state.profile[name]===value?'checked':''} required><span>${label}<i aria-hidden="true">✓</i></span></label>`).join('')}</div><p class="field-error" id="error-${name}"></p></fieldset>`;
 }
-function profile(){return `<main id="main" class="profile-main" tabindex="-1"><section class="profile-panel"><p class="eyebrow">THE ARRIVAL</p><h1 tabindex="-1">Every journey<br>begins somewhere.</h1><p class="lead">Tell us a little about yourself.</p><form id="profile-form" novalidate><div class="name-field"><label for="displayName">Your name <span class="required">*</span></label><input id="displayName" name="displayName" type="text" maxlength="100" placeholder="What shall we call you?" value="${esc(state.profile.displayName)}" autocomplete="off" required aria-describedby="error-displayName"><p class="field-error" id="error-displayName"></p></div>${field('category','I am a…',[['brahmachari','Brahmachari'],['volunteer','Volunteer']])}${field('gender','Avatar presentation',[['male','Male'],['female','Female']],'This determines how your character appears.')}${field('attendance','Joining the event',[['in_person','In person'],['remote','Remote'],['not_sure','Not sure yet']])}<div class="form-nav"><button type="button" class="text-button" data-action="back">Back</button>${primary('Begin my journey','type="submit"')}</div><p class="small muted">* Required · Your profile does not influence your Kul.</p></form></section><aside class="character-panel"><div class="character-heading"><p class="eyebrow">YOUR CHARACTER</p><p>A new arrival. A world of possibilities.</p></div><div id="character-preview">${avatar(avatarKey(state.profile))}</div><div class="character-ground"></div><p class="character-note">An imagined world.<br>A familiar spirit.</p></aside></main>`;}
+function profile(){return `<main id="main" class="profile-main" tabindex="-1"><section class="profile-panel"><p class="eyebrow">THE ARRIVAL</p><h1 tabindex="-1">Every journey <br>begins somewhere.</h1><p class="lead">Tell us a little about yourself.</p><form id="profile-form" novalidate><div class="name-field"><label for="displayName">Your name <span class="required">*</span></label><input id="displayName" name="displayName" type="text" maxlength="100" placeholder="What shall we call you?" value="${esc(state.profile.displayName)}" autocomplete="off" required aria-describedby="error-displayName"><p class="field-error" id="error-displayName"></p></div>${field('category','I am a…',[['brahmachari','Brahmachari'],['volunteer','Volunteer']])}${field('gender','Avatar presentation',[['male','Male'],['female','Female']],'This determines how your character appears.')}${field('attendance','Joining the event',[['in_person','In person'],['remote','Remote'],['not_sure','Not sure yet']])}<div class="form-nav"><button type="button" class="text-button" data-action="back">Back</button>${primary('Begin my journey','type="submit"')}</div><p class="small muted">* Required · Your profile does not influence your Kul.</p></form></section><aside class="character-panel"><div class="character-heading"><p class="eyebrow">YOUR CHARACTER</p><p>A new arrival. A world of possibilities.</p></div><div id="character-preview">${avatar(avatarKey(state.profile))}</div><div class="character-ground"></div><p class="character-note">An imagined world.<br>A familiar spirit.</p></aside></main>`;}
 function sceneIcon(id){
   const paths={q3a:'M12 60h76M22 60V41m24 19V34m25 26V43M22 43C4 35 8 18 22 26c16-10 21 10 0 17ZM46 37c-16-10-12-26 0-18 14-10 18 12 0 18ZM71 45c-16-8-11-24 0-17 15-10 19 10 0 17ZM17 69h60m-55 8h49',q3b:'M16 77V30Q50-9 84 30v47M26 76V33q24-27 48 0v43M30 49h40M30 63h40M34 39v9m8-11v11m10-14v14m9-11v11M35 54v8m10-9v9m12-8v8m9-9v9M10 78h80',q3c:'M18 72h64M35 69l15-26 16 26M48 42l-8-12 29-19 8 12-29 19ZM35 32l-6 4 8 11 6-4M75 38v8m-4-4h8M24 12v8m-4-4h8M19 53h8m-4-4v8',q3d:'M10 76h80M45 73l5-35 7 35M51 46L37 32m15 9 15-17M27 44C6 35 18 15 33 19 29 0 54 0 59 14 78 5 95 27 78 37 90 49 66 59 56 49 45 60 26 60 27 44ZM14 66h23m28 0h20'};
   return `<svg class="place-icon" viewBox="0 0 100 90" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${id==='q3a'?'<path d="M30 86v-7m28 7v-7"/>':''}<path d="${paths[id]}"/></svg>`;
@@ -65,6 +75,10 @@ function render(){
   document.title=`${({landing:'Your journey begins here',profile:'Your Profile',quiz:`Question ${state.index+1} of 8`,ceremony:'The Ceremony',reveal:'Your Kul',hub:'Welcome to your world'})[state.step]} · All Hearts 2026`;
   app.innerHTML=`<div class="shell-header">${header()}${notice?`<div class="notice" role="status">${esc(notice)}</div>`:''}<div id="storage-warning" class="notice" role="status" ${adapter.available?'hidden':''}>Browser storage is unavailable. You can complete this journey, but progress may not survive a refresh.</div></div>${screens[state.step]()}${footer()}`;
   bind();
+  chromeObserver.disconnect();
+  chromeObserver.observe(app.querySelector('.shell-header'));
+  chromeObserver.observe(app.querySelector('.footer'));
+  syncViewport();
   document.querySelector('h1')?.focus({preventScroll:true});
   window.scrollTo({top:0,left:0,behavior:'instant'});
   if(state.step==='ceremony') startCeremony();
